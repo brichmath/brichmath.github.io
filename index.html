@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linear Systems Unit — Brandon Richards</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0f1f3d;
+    --navy-mid: #1a3260;
+    --teal: #0e8a7c;
+    --teal-light: #13b09e;
+    --amber: #e8a020;
+    --cream: #f7f4ef;
+    --warm-white: #fdfcfa;
+    --text: #1a1a2e;
+    --text-muted: #5a6070;
+    --border: #e0dbd2;
+    --card-bg: #ffffff;
+    --shadow: 0 2px 20px rgba(15,31,61,0.08);
+    --shadow-hover: 0 8px 40px rgba(15,31,61,0.16);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--warm-white);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    background: var(--navy);
+    padding: 0 5vw;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 3px solid var(--teal);
+  }
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+  }
+  .logo {
+    display: flex;
+    flex-direction: column;
+  }
+  .logo-name {
+    font-family: 'DM Serif Display', serif;
+    color: #fff;
+    font-size: 1.1rem;
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+  }
+  .logo-sub {
+    font-size: 0.7rem;
+    color: var(--teal-light);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+  nav { display: flex; gap: 2rem; }
+  nav a {
+    color: rgba(255,255,255,0.7);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    transition: color 0.2s;
+    padding: 4px 0;
+  }
+  nav a:hover, nav a.active {
+    color: #fff;
+    border-bottom: 2px solid var(--teal-light);
+  }
+  nav a.active { color: #fff; }
+
+  /* ─── HERO ─── */
+  .hero {
+    background: var(--navy);
+    padding: 4rem 5vw 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(14,138,124,0.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 3rem;
+    align-items: end;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(14,138,124,0.2);
+    border: 1px solid rgba(14,138,124,0.4);
+    color: var(--teal-light);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 20px;
+    margin-bottom: 1rem;
+  }
+  .hero-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2.2rem, 4vw, 3.2rem);
+    color: #fff;
+    line-height: 1.15;
+    margin-bottom: 1rem;
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--teal-light);
+  }
+  .hero-desc {
+    color: rgba(255,255,255,0.65);
+    font-size: 1rem;
+    line-height: 1.7;
+    max-width: 520px;
+    margin-bottom: 2rem;
+  }
+  .hero-meta {
+    display: flex;
+    gap: 2rem;
+    margin-bottom: 2.5rem;
+  }
+  .hero-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .hero-meta-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+    font-weight: 600;
+  }
+  .hero-meta-value {
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.85);
+    font-weight: 500;
+  }
+
+  /* Graph visual in hero */
+  .hero-graph {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px 12px 0 0;
+    padding: 1.5rem;
+    align-self: end;
+  }
+  .hero-graph svg { display: block; width: 100%; height: auto; }
+
+  /* ─── MAIN ─── */
+  main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 3rem 5vw 5rem;
+  }
+
+  /* ─── SECTION LABELS ─── */
+  .section-label {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 0.5rem;
+  }
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.6rem;
+    color: var(--navy);
+    margin-bottom: 1.5rem;
+  }
+
+  /* ─── OBJECTIVES ─── */
+  .objectives-section { margin-bottom: 3.5rem; }
+  .objectives-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+  }
+  .obj-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem 1.25rem 1.25rem 1rem;
+    display: flex;
+    gap: 0.85rem;
+    align-items: flex-start;
+    transition: box-shadow 0.2s, transform 0.2s;
+    animation: fadeUp 0.5s ease both;
+  }
+  .obj-card:hover {
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-2px);
+  }
+  .obj-card:nth-child(1) { animation-delay: 0.05s; }
+  .obj-card:nth-child(2) { animation-delay: 0.1s; }
+  .obj-card:nth-child(3) { animation-delay: 0.15s; }
+  .obj-card:nth-child(4) { animation-delay: 0.2s; }
+  .obj-icon {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--teal);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-size: 0.7rem; color: #fff; font-weight: 700;
+  }
+  .obj-text { font-size: 0.88rem; line-height: 1.5; color: var(--text); font-weight: 400; }
+
+  /* ─── LESSONS ─── */
+  .lessons-section { margin-bottom: 3.5rem; }
+  .lessons-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+  }
+  .lesson-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: box-shadow 0.2s, transform 0.2s;
+    animation: fadeUp 0.5s ease both;
+    cursor: pointer;
+  }
+  .lesson-card:hover {
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-3px);
+  }
+  .lesson-card:nth-child(1) { animation-delay: 0.05s; }
+  .lesson-card:nth-child(2) { animation-delay: 0.1s; }
+  .lesson-card:nth-child(3) { animation-delay: 0.15s; }
+  .lesson-card:nth-child(4) { animation-delay: 0.2s; }
+  .lesson-card:nth-child(5) { animation-delay: 0.25s; }
+  .lesson-header {
+    background: var(--navy);
+    padding: 1rem 1.1rem 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .lesson-num {
+    width: 28px; height: 28px;
+    background: var(--teal);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem; font-weight: 500; color: #fff;
+    flex-shrink: 0;
+  }
+  .lesson-title-text {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #fff;
+    line-height: 1.3;
+  }
+  .lesson-body { padding: 1rem 1.1rem; }
+  .lesson-standard {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 0.6rem;
+  }
+  .lesson-objective {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+    margin-bottom: 0.75rem;
+    min-height: 3.6em;
+  }
+  .lesson-equation {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    background: var(--cream);
+    border-left: 3px solid var(--teal);
+    padding: 0.5rem 0.75rem;
+    border-radius: 0 6px 6px 0;
+    color: var(--navy);
+    margin-bottom: 0.85rem;
+    line-height: 1.6;
+  }
+  .lesson-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1.1rem;
+    border-top: 1px solid var(--border);
+    background: var(--cream);
+  }
+  .lesson-tag {
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--teal);
+    background: rgba(14,138,124,0.1);
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+  .lesson-btn {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--navy);
+    background: none;
+    border: 1px solid var(--navy-mid);
+    padding: 4px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .lesson-btn:hover {
+    background: var(--navy);
+    color: #fff;
+  }
+
+  /* ─── TWO-COL GRID ─── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 3.5rem; }
+
+  /* ─── EXIT TICKETS ─── */
+  .exit-section {}
+  .exit-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+  }
+  .exit-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    animation: fadeUp 0.5s ease both;
+  }
+  .exit-card:nth-child(1) { animation-delay: 0.05s; }
+  .exit-card:nth-child(2) { animation-delay: 0.1s; }
+  .exit-card:nth-child(3) { animation-delay: 0.15s; }
+  .exit-card:nth-child(4) { animation-delay: 0.2s; }
+  .exit-card:nth-child(5) { animation-delay: 0.25s; }
+  .exit-card-head {
+    background: var(--navy-mid);
+    padding: 0.65rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .exit-card-title {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #fff;
+  }
+  .exit-card-badge {
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    background: var(--amber);
+    color: var(--navy);
+    padding: 2px 7px;
+    border-radius: 3px;
+  }
+  .exit-card-body { padding: 0.9rem 1rem; }
+  .exit-prompt {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+    margin-bottom: 0.5rem;
+  }
+  .exit-equation {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    background: var(--cream);
+    padding: 0.4rem 0.6rem;
+    border-radius: 5px;
+    color: var(--navy);
+    border: 1px solid var(--border);
+    line-height: 1.6;
+  }
+
+  /* ─── INSTRUCTIONAL NOTES ─── */
+  .notes-section {}
+  .notes-list { display: flex; flex-direction: column; gap: 0.75rem; }
+  .note-item {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.9rem 1rem 0.9rem 1rem;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 1rem;
+    animation: fadeUp 0.5s ease both;
+  }
+  .note-item:nth-child(odd) { border-left: 3px solid var(--amber); }
+  .note-item:nth-child(even) { border-left: 3px solid var(--teal); }
+  .note-lesson-tag {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--navy-mid);
+    background: var(--cream);
+    padding: 3px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+    align-self: start;
+    margin-top: 1px;
+  }
+  .note-content {}
+  .note-misconception {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 0.2rem;
+  }
+  .note-response {
+    font-size: 0.78rem;
+    color: var(--teal);
+    font-weight: 500;
+  }
+  .note-response::before { content: '→ '; }
+
+  /* ─── DESIGN RATIONALE ─── */
+  .rationale-section {
+    background: var(--navy);
+    border-radius: 14px;
+    padding: 2rem 2.5rem;
+    margin-bottom: 3.5rem;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2rem;
+    align-items: center;
+  }
+  .rationale-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.3rem;
+    color: #fff;
+    margin-bottom: 0.75rem;
+  }
+  .rationale-text {
+    font-size: 0.88rem;
+    color: rgba(255,255,255,0.65);
+    line-height: 1.7;
+    max-width: 520px;
+  }
+  .rationale-flow {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .flow-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .flow-icon {
+    width: 48px; height: 48px;
+    background: rgba(14,138,124,0.2);
+    border: 1px solid rgba(14,138,124,0.4);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem;
+  }
+  .flow-label {
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    text-align: center;
+  }
+  .flow-arrow { color: var(--teal-light); font-size: 1rem; }
+
+  /* ─── STANDARDS ─── */
+  .standards-section { margin-bottom: 3.5rem; }
+  .standards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1rem;
+  }
+  .standard-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.1rem 1.2rem;
+    animation: fadeUp 0.5s ease both;
+  }
+  .standard-code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--teal);
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+  }
+  .standard-text {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--navy);
+    padding: 2rem 5vw;
+    text-align: center;
+    border-top: 3px solid var(--teal);
+  }
+  footer p {
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.4);
+  }
+  footer strong { color: rgba(255,255,255,0.7); }
+
+  /* ─── MODAL ─── */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(10,20,40,0.75);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--warm-white);
+    border-radius: 14px;
+    max-width: 640px;
+    width: 100%;
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 80px rgba(0,0,0,0.4);
+    animation: modalIn 0.25s ease;
+  }
+  @keyframes modalIn {
+    from { transform: translateY(20px) scale(0.97); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+  .modal-head {
+    background: var(--navy);
+    padding: 1.25rem 1.5rem;
+    border-radius: 14px 14px 0 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .modal-head-title { font-family: 'DM Serif Display', serif; font-size: 1.2rem; color: #fff; }
+  .modal-head-sub { font-size: 0.75rem; color: rgba(255,255,255,0.5); margin-top: 2px; }
+  .modal-close {
+    background: none; border: none; color: rgba(255,255,255,0.5);
+    font-size: 1.3rem; cursor: pointer; line-height: 1; padding: 0;
+    transition: color 0.15s;
+  }
+  .modal-close:hover { color: #fff; }
+  .modal-body { padding: 1.5rem; }
+  .modal-section { margin-bottom: 1.25rem; }
+  .modal-section-title {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 0.5rem;
+  }
+  .modal-section-text {
+    font-size: 0.86rem;
+    color: var(--text);
+    line-height: 1.65;
+  }
+  .modal-objectives { display: flex; flex-direction: column; gap: 0.4rem; }
+  .modal-obj-item {
+    font-size: 0.84rem;
+    color: var(--text);
+    line-height: 1.5;
+    padding-left: 1rem;
+    position: relative;
+  }
+  .modal-obj-item::before {
+    content: '✓';
+    position: absolute; left: 0;
+    color: var(--teal); font-weight: 700; font-size: 0.75rem;
+  }
+  .modal-5e { display: flex; flex-direction: column; gap: 0.6rem; }
+  .modal-5e-item {
+    display: flex; gap: 0.75rem; align-items: flex-start;
+  }
+  .modal-5e-label {
+    font-size: 0.65rem; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    background: var(--navy); color: #fff;
+    padding: 3px 8px; border-radius: 4px;
+    white-space: nowrap; flex-shrink: 0; margin-top: 1px;
+    min-width: 90px; text-align: center;
+  }
+  .modal-5e-text { font-size: 0.82rem; color: var(--text-muted); line-height: 1.5; }
+  .modal-equation-box {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--teal);
+    padding: 0.75rem 1rem;
+    border-radius: 0 8px 8px 0;
+    line-height: 1.8;
+    color: var(--navy);
+  }
+  .modal-notes { display: flex; flex-direction: column; gap: 0.5rem; }
+  .modal-note {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+    padding-left: 1rem;
+    position: relative;
+  }
+  .modal-note::before {
+    content: '!';
+    position: absolute; left: 0;
+    color: var(--amber); font-weight: 700; font-size: 0.75rem;
+  }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 768px) {
+    nav { display: none; }
+    .hero-grid { grid-template-columns: 1fr; }
+    .hero-graph { display: none; }
+    .two-col { grid-template-columns: 1fr; }
+    .rationale-section { grid-template-columns: 1fr; }
+    .rationale-flow { flex-wrap: wrap; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-name">Brandon Richards</span>
+      <span class="logo-sub">Math Curriculum &amp; Instructional Design</span>
+    </div>
+    <nav>
+      <a href="#">Home</a>
+      <a href="#" class="active">Unit: Linear Systems</a>
+      <a href="#lessons">Lessons</a>
+      <a href="#exit-tickets">Exit Tickets</a>
+      <a href="#notes">Notes</a>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-grid">
+    <div>
+      <div class="hero-badge">Algebra 1 · Unit</div>
+      <h1 class="hero-title">Linear Systems<br><em>Unit Overview</em></h1>
+      <p class="hero-desc">Students learn to interpret and solve systems of linear equations using graphical and algebraic methods, connecting visual understanding to symbolic procedures and real-world applications.</p>
+      <div class="hero-meta">
+        <div class="hero-meta-item">
+          <span class="hero-meta-label">Grade Level</span>
+          <span class="hero-meta-value">9th–10th Grade</span>
+        </div>
+        <div class="hero-meta-item">
+          <span class="hero-meta-label">Setting</span>
+          <span class="hero-meta-value">On-Level / Classroom</span>
+        </div>
+        <div class="hero-meta-item">
+          <span class="hero-meta-label">Lessons</span>
+          <span class="hero-meta-value">5 Lessons</span>
+        </div>
+        <div class="hero-meta-item">
+          <span class="hero-meta-label">Standard</span>
+          <span class="hero-meta-value">CCSS.HSA.REI.C</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero-graph">
+      <svg viewBox="0 0 320 260" xmlns="http://www.w3.org/2000/svg">
+        <!-- Grid -->
+        <defs>
+          <pattern id="grid" width="32" height="26" patternUnits="userSpaceOnUse">
+            <path d="M 32 0 L 0 0 0 26" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+          </pattern>
+        </defs>
+        <rect width="320" height="260" fill="url(#grid)"/>
+        <!-- Axes -->
+        <line x1="160" y1="10" x2="160" y2="250" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>
+        <line x1="10" y1="130" x2="310" y2="130" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>
+        <!-- Axis labels -->
+        <text x="295" y="145" fill="rgba(255,255,255,0.4)" font-family="JetBrains Mono,monospace" font-size="11">x</text>
+        <text x="165" y="20" fill="rgba(255,255,255,0.4)" font-family="JetBrains Mono,monospace" font-size="11">y</text>
+        <!-- y = 2x + 1 (blue) — passes through (0,1) → x=0→y=1, unit scale: 32px/unit, origin at (160,130) -->
+        <!-- at x=-4: y=-7 → pixel (160-128, 130+182)=(32,312 off screen). Use x=-3→y=-5 (64,260), x=3→y=7 (256,0) -->
+        <line x1="56" y1="247" x2="272" y2="13" stroke="#4fc3f7" stroke-width="2.5" stroke-linecap="round"/>
+        <!-- y = -x + 4 (red) — at x=-2→y=6 (96,0 top), x=5→y=-1 (320,156) approx -->
+        <line x1="32" y1="74" x2="296" y2="204" stroke="#ef5350" stroke-width="2.5" stroke-linecap="round"/>
+        <!-- Intersection: 2x+1 = -x+4 → 3x=3 → x=1, y=3 → pixel (160+32, 130-52)=(192,78) -->
+        <circle cx="192" cy="78" r="6" fill="white" stroke="var(--teal-light, #13b09e)" stroke-width="2.5"/>
+        <!-- Legend -->
+        <rect x="8" y="8" width="130" height="58" rx="6" fill="rgba(15,31,61,0.7)" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+        <line x1="16" y1="26" x2="36" y2="26" stroke="#4fc3f7" stroke-width="2"/>
+        <text x="42" y="30" fill="rgba(255,255,255,0.8)" font-family="JetBrains Mono,monospace" font-size="10">y = 2x + 1</text>
+        <line x1="16" y1="44" x2="36" y2="44" stroke="#ef5350" stroke-width="2"/>
+        <text x="42" y="48" fill="rgba(255,255,255,0.8)" font-family="JetBrains Mono,monospace" font-size="10">y = -x + 4</text>
+        <circle cx="22" cy="60" r="4" fill="white" stroke="#13b09e" stroke-width="1.5"/>
+        <text x="34" y="63" fill="rgba(255,255,255,0.6)" font-family="JetBrains Mono,monospace" font-size="9">Solution (1, 3)</text>
+        <!-- Tick marks -->
+        <text x="154" y="107" fill="rgba(255,255,255,0.3)" font-family="JetBrains Mono,monospace" font-size="9">1</text>
+        <text x="154" y="85" fill="rgba(255,255,255,0.3)" font-family="JetBrains Mono,monospace" font-size="9">2</text>
+        <text x="154" y="63" fill="rgba(255,255,255,0.3)" font-family="JetBrains Mono,monospace" font-size="9">3</text>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<main>
+
+  <!-- LEARNING OBJECTIVES -->
+  <section class="objectives-section">
+    <p class="section-label">Learning Objectives</p>
+    <h2 class="section-title">What Students Will Know &amp; Do</h2>
+    <div class="objectives-grid">
+      <div class="obj-card">
+        <div class="obj-icon">1</div>
+        <p class="obj-text">Interpret solutions as intersection points of two lines</p>
+      </div>
+      <div class="obj-card">
+        <div class="obj-icon">2</div>
+        <p class="obj-text">Solve systems using graphing, substitution, and elimination</p>
+      </div>
+      <div class="obj-card">
+        <div class="obj-icon">3</div>
+        <p class="obj-text">Identify systems with one solution, no solution, or infinitely many solutions</p>
+      </div>
+      <div class="obj-card">
+        <div class="obj-icon">4</div>
+        <p class="obj-text">Apply systems of equations to model and solve real-world problems</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LESSONS -->
+  <section class="lessons-section" id="lessons">
+    <p class="section-label">Lesson Sequence</p>
+    <h2 class="section-title">5-Lesson Progression</h2>
+    <div class="lessons-grid">
+
+      <!-- Lesson 1 -->
+      <div class="lesson-card" onclick="openModal('modal1')">
+        <div class="lesson-header">
+          <div class="lesson-num">L1</div>
+          <div class="lesson-title-text">Introduction to Systems</div>
+        </div>
+        <div class="lesson-body">
+          <div class="lesson-standard">CCSS.HSA.REI.C.5</div>
+          <p class="lesson-objective">Identify whether a point is a solution to both equations; interpret intersection as the solution to a system; classify by solution type.</p>
+          <div class="lesson-equation">y = x + 1<br>y = −x + 3</div>
+        </div>
+        <div class="lesson-footer">
+          <span class="lesson-tag">Concept</span>
+          <span class="lesson-btn">View Details</span>
+        </div>
+      </div>
+
+      <!-- Lesson 2 -->
+      <div class="lesson-card" onclick="openModal('modal2')">
+        <div class="lesson-header">
+          <div class="lesson-num">L2</div>
+          <div class="lesson-title-text">Solving by Graphing</div>
+        </div>
+        <div class="lesson-body">
+          <div class="lesson-standard">CCSS.HSA.REI.C.6</div>
+          <p class="lesson-objective">Graph both equations and identify the solution; classify systems based on graphical results; interpret solutions in context.</p>
+          <div class="lesson-equation">y = x + 2<br>y = −x + 4</div>
+        </div>
+        <div class="lesson-footer">
+          <span class="lesson-tag">Graphical</span>
+          <span class="lesson-btn">View Details</span>
+        </div>
+      </div>
+
+      <!-- Lesson 3 -->
+      <div class="lesson-card" onclick="openModal('modal3')">
+        <div class="lesson-header">
+          <div class="lesson-num">L3</div>
+          <div class="lesson-title-text">Solving by Substitution</div>
+        </div>
+        <div class="lesson-body">
+          <div class="lesson-standard">CCSS.HSA.REI.C.6</div>
+          <p class="lesson-objective">Solve systems using substitution with 90% accuracy; verify solutions in both equations; explain the conceptual reasoning.</p>
+          <div class="lesson-equation">y = x + 2<br>y = 2x − 1</div>
+        </div>
+        <div class="lesson-footer">
+          <span class="lesson-tag">Algebraic</span>
+          <span class="lesson-btn">View Details</span>
+        </div>
+      </div>
+
+      <!-- Lesson 4 -->
+      <div class="lesson-card" onclick="openModal('modal4')">
+        <div class="lesson-header">
+          <div class="lesson-num">L4</div>
+          <div class="lesson-title-text">Solving by Elimination</div>
+        </div>
+        <div class="lesson-body">
+          <div class="lesson-standard">CCSS.HSA.REI.C.6</div>
+          <p class="lesson-objective">Solve systems using elimination; choose when elimination is most efficient; multiply to align coefficients when needed.</p>
+          <div class="lesson-equation">x + y = 5<br>x − y = 1</div>
+        </div>
+        <div class="lesson-footer">
+          <span class="lesson-tag">Algebraic</span>
+          <span class="lesson-btn">View Details</span>
+        </div>
+      </div>
+
+      <!-- Lesson 5 -->
+      <div class="lesson-card" onclick="openModal('modal5')">
+        <div class="lesson-header">
+          <div class="lesson-num">L5</div>
+          <div class="lesson-title-text">Applications of Systems</div>
+        </div>
+        <div class="lesson-body">
+          <div class="lesson-standard">CCSS.HSA.REI.C.6</div>
+          <p class="lesson-objective">Model real-world problems with systems; solve and interpret solutions in context; explain meaning beyond just finding the answer.</p>
+          <div class="lesson-equation">Adult: $12 · Student: $8<br>20 tickets · $200 revenue</div>
+        </div>
+        <div class="lesson-footer">
+          <span class="lesson-tag">Applied</span>
+          <span class="lesson-btn">View Details</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- DESIGN RATIONALE -->
+  <div class="rationale-section">
+    <div>
+      <p class="section-label" style="color:var(--teal-light)">Design Rationale</p>
+      <h2 class="rationale-title">From Visual to Symbolic to Applied</h2>
+      <p class="rationale-text">This unit progresses from visual understanding (graphing) to symbolic methods (substitution and elimination), allowing students to connect multiple representations before focusing on procedural efficiency. Real-world applications are included to deepen understanding and show relevance.</p>
+    </div>
+    <div class="rationale-flow">
+      <div class="flow-step">
+        <div class="flow-icon">👁</div>
+        <div class="flow-label">Visual<br>Understanding</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="flow-icon">🧮</div>
+        <div class="flow-label">Symbolic<br>Methods</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="flow-icon">🌍</div>
+        <div class="flow-label">Real-World<br>Application</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXIT TICKETS + NOTES two-col -->
+  <div class="two-col">
+
+    <!-- EXIT TICKETS -->
+    <section class="exit-section" id="exit-tickets">
+      <p class="section-label">Formative Assessment</p>
+      <h2 class="section-title">Exit Tickets</h2>
+      <div class="exit-grid" style="grid-template-columns:1fr 1fr;">
+
+        <div class="exit-card">
+          <div class="exit-card-head">
+            <span class="exit-card-title">Lesson 1 — Meaning</span>
+            <span class="exit-card-badge">Conceptual</span>
+          </div>
+          <div class="exit-card-body">
+            <p class="exit-prompt">What does the solution represent? How can you tell a system has no solution?</p>
+            <div class="exit-equation">y = x + 2<br>y = x + 6</div>
+          </div>
+        </div>
+
+        <div class="exit-card">
+          <div class="exit-card-head">
+            <span class="exit-card-title">Lesson 2 — Graphing</span>
+            <span class="exit-card-badge">Procedural</span>
+          </div>
+          <div class="exit-card-body">
+            <p class="exit-prompt">Solve by graphing. Estimate the solution and explain your confidence level.</p>
+            <div class="exit-equation">y = x + 1<br>y = −2x + 7</div>
+          </div>
+        </div>
+
+        <div class="exit-card">
+          <div class="exit-card-head">
+            <span class="exit-card-title">Lesson 3 — Substitution</span>
+            <span class="exit-card-badge">Procedural</span>
+          </div>
+          <div class="exit-card-body">
+            <p class="exit-prompt">Find the solution. Verify it works in both equations.</p>
+            <div class="exit-equation">y = x + 3<br>y = 2x − 1</div>
+          </div>
+        </div>
+
+        <div class="exit-card">
+          <div class="exit-card-head">
+            <span class="exit-card-title">Lesson 4 — Elimination</span>
+            <span class="exit-card-badge">Procedural</span>
+          </div>
+          <div class="exit-card-body">
+            <p class="exit-prompt">Show elimination steps. Explain why elimination worked here.</p>
+            <div class="exit-equation">x + y = 6<br>x − y = 2</div>
+          </div>
+        </div>
+
+        <div class="exit-card" style="grid-column:1/-1;">
+          <div class="exit-card-head">
+            <span class="exit-card-title">Lesson 5 — Applications</span>
+            <span class="exit-card-badge">Applied</span>
+          </div>
+          <div class="exit-card-body">
+            <p class="exit-prompt">Two movie ticket types: Adult $12, Student $8. 20 tickets sold, $200 total revenue. Write a system, solve it, and explain what your answer means.</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- INSTRUCTIONAL NOTES -->
+    <section class="notes-section" id="notes">
+      <p class="section-label">Teacher Notes</p>
+      <h2 class="section-title">Misconceptions &amp; Responses</h2>
+      <div class="notes-list">
+        <div class="note-item">
+          <span class="note-lesson-tag">L1</span>
+          <div class="note-content">
+            <p class="note-misconception">Students think the slope is the solution</p>
+            <p class="note-response">Emphasize intersection points visually first</p>
+          </div>
+        </div>
+        <div class="note-item">
+          <span class="note-lesson-tag">L1</span>
+          <div class="note-content">
+            <p class="note-misconception">Students assume all systems have one solution</p>
+            <p class="note-response">Introduce parallel and identical lines early</p>
+          </div>
+        </div>
+        <div class="note-item">
+          <span class="note-lesson-tag">L2</span>
+          <div class="note-content">
+            <p class="note-misconception">Students struggle with graph accuracy</p>
+            <p class="note-response">Emphasize estimation; discuss precision vs. approximation</p>
+          </div>
+        </div>
+        <div class="note-item">
+          <span class="note-lesson-tag">L3</span>
+          <div class="note-content">
+            <p class="note-misconception">Students forget parentheses when substituting</p>
+            <p class="note-response">Model explicitly; skip parentheses on the board intentionally to show the error</p>
+          </div>
+        </div>
+        <div class="note-item">
+          <span class="note-lesson-tag">L3</span>
+          <div class="note-content">
+            <p class="note-misconception">Students skip the back-substitution step</p>
+            <p class="note-response">Reinforce verification as a required final step, not optional</p>
+          </div>
+        </div>
+        <div class="note-item">
+          <span class="note-lesson-tag">L4</span>
+          <div class="note-content">
+            <p class="note-misconception">Students forget to distribute negatives</p>
+            <p class="note-response">Emphasize structure and alignment before speed</p>
+          </div>
+        </div>
+        <div class="note-item">
+          <span class="note-lesson-tag">L5</span>
+          <div class="note-content">
+            <p class="note-misconception">Students struggle translating words to equations</p>
+            <p class="note-response">Require explicit variable definitions before writing any equation</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- CCSS STANDARDS -->
+  <section class="standards-section">
+    <p class="section-label">Academic Standards</p>
+    <h2 class="section-title">Common Core Alignment</h2>
+    <div class="standards-grid">
+      <div class="standard-card">
+        <div class="standard-code">CCSS.MATH.CONTENT.HSA.REI.C.5</div>
+        <p class="standard-text">Prove that replacing one equation by the sum of that equation and a multiple of the other produces a system with the same solutions.</p>
+      </div>
+      <div class="standard-card">
+        <div class="standard-code">CCSS.MATH.CONTENT.HSA.REI.C.6</div>
+        <p class="standard-text">Solve systems of linear equations exactly and approximately, focusing on pairs of linear equations in two variables.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <p><strong>Brandon Richards</strong> · Math Curriculum &amp; Instructional Design · Algebra 1: Linear Systems Unit</p>
+</footer>
+
+<!-- ─── MODALS ─── -->
+
+<!-- Modal 1 -->
+<div class="modal-overlay" id="modal1">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <div class="modal-head-title">Lesson 1: Introduction to Systems</div>
+        <div class="modal-head-sub">Exploring Systems of Equations: Meaning and Interpretation</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('modal1')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-section">
+        <div class="modal-section-title">Learning Objectives</div>
+        <div class="modal-objectives">
+          <p class="modal-obj-item">Identify whether a point is a solution to both equations with 90% accuracy</p>
+          <p class="modal-obj-item">Interpret the point of intersection as the solution with 80% accuracy</p>
+          <p class="modal-obj-item">Classify systems as having one solution, no solution, or infinitely many solutions</p>
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">5E Instructional Sequence</div>
+        <div class="modal-5e">
+          <div class="modal-5e-item"><span class="modal-5e-label">Engage</span><span class="modal-5e-text">Real-world cost comparison scenario; when do two plans cost the same? Think-pair-share.</span></div>
+          <div class="modal-5e-item"><span class="modal-5e-label">Explore</span><span class="modal-5e-text">Pre-drawn graphs; students identify intersections and test whether points satisfy both equations.</span></div>
+          <div class="modal-5e-item"><span class="modal-5e-label">Explain</span><span class="modal-5e-text">Formalize definitions: system of equations, solution. Demonstrate algebraic verification.</span></div>
+          <div class="modal-5e-item"><span class="modal-5e-label">Elaborate</span><span class="modal-5e-text">Three system types (intersecting, parallel, same line). Small groups classify and justify reasoning.</span></div>
+          <div class="modal-5e-item"><span class="modal-5e-label">Evaluate</span><span class="modal-5e-text">Exit ticket: what does the solution represent? How can you tell a system has no solution?</span></div>
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Example System</div>
+        <div class="modal-equation-box">y = x + 1<br>y = −x + 3<br><br>Solution: (1, 2)</div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Key Instructional Notes</div>
+        <div class="modal-notes">
+          <p class="modal-note">Students may confuse slope with solution → emphasize intersection</p>
+          <p class="modal-note">Students may assume all systems intersect → include parallel examples early</p>
+          <p class="modal-note">Keep graphing simple to maintain focus on meaning, not accuracy</p>
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Materials</div>
+        <p class="modal-section-text">Graph paper, rulers, pre-drawn graphs, interpretation worksheet, exit ticket. Technology: Google Slides, Desmos (optional).</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 2 -->
+<div class="modal-overlay" id="modal2">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <div class="modal-head-title">Lesson 2: Solving by Graphing</div>
+        <div class="modal-head-sub">Solving Systems of Equations by Graphing</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('modal2')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-section">
+        <div class="modal-section-title">Learning Objectives</div>
+        <div class="modal-objectives">
+          <p class="modal-obj-item">Graph both equations and identify the solution with 90% accuracy</p>
+          <p class="modal-obj-item">Classify systems based on graphical results with 90% accuracy</p>
+          <p class="modal-obj-item">Interpret solutions in context when given a real-world scenario</p>
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">5E Instructional Sequence</div>
+        <div class="modal-5e">
+          <div class="modal-5e-item"><span class="modal-5e-label">Engage</span><span class="modal-5e-text">Revisit Lesson 1 example. "Now that we know what a solution means…how do we find it?"</span></div>
+          <div class="modal-5e-item"><span class="modal-5e-label">Explore</span><span class="modal-5e-text">Students graph two equations, identify intersection, compare answers with peers.</span></div>
+          <div class="modal-5e-item"><span class="modal-5e-label">Explain</span><span class="modal-5e-text">Step-by-step graphing: identify slope/intercept → plot points → draw lines → intersection = solution.</span></div>
+          <div class="modal-5e-item"><span class="modal-5e-label">Elaborate</span><span class="modal-5e-text">Systems with parallel lines and same lines; pairs graph and classify, explain reasoning.</span></div>
+          <div class="modal-5e-item"><span class="modal-5e-label">Evaluate</span><span class="modal-5e-text">Exit ticket: solve one system by graphing; explain how you know your answer is correct.</span></div>
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Example System</div>
+        <div class="modal-equation-box">y = x + 2<br>y = −x + 4<br><br>Solution: (1, 3)</div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Key Instructional Notes</div>
+        <div class="modal-notes">
+          <p class="modal-note">Students may struggle with graph accuracy → emphasize estimation is acceptable</p>
+          <p class="modal-note">Students may misidentify intersection → reinforce checking by substituting back</p>
+          <p class="modal-note">Encourage discussion of precision vs. approximation</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 3 -->
+<div class="modal-overlay" id="modal3">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <div class="modal-head-title">Lesson 3: Solving by Substitution</div>
+        <div class="modal-head-sub">Solving Systems of Equations by Substitution</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('modal3')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-section">
+        <div class="modal-section-title">Learning Objectives</div>
+        <div class="modal-objectives">
+          <p class="modal-obj-item">Solve systems using substitution with 90% accuracy</p>
+          <p class="modal-obj-item">Verify solutions by substituting into both equations</p>
+          <p class="modal-obj-item">Explain conceptually why substitution works</p>
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">5E Instructional Sequence</div>
+        <div class="modal-5e">
+          <div class="modal-5e-item"><span class="modal-5e-label">Engage</span><span class="modal-5e-text">"What if we can't graph easily or precisely?" Discuss limitations of graphing; introduce algebraic methods.</span></div>
+          <div class="modal-5e-item"><span class="modal-5e-label">Explore</span><span class="modal-5e-text">Both equations equal y — students recognize they can set the expressions equal: x + 2 = 2x − 1.</span></div>
+          <div class="modal-5e-item"><span class="modal-5e-label">Explain</span><span class="modal-5e-text">4-step model: (1) solve for variable, (2) substitute, (3) solve, (4) substitute back to verify.</span></div>
+          <div class="modal-5e-item"><span class="modal-5e-label">Elaborate</span><span class="modal-5e-text">Systems requiring rearranging (2x + y = 5, y = x − 1). Practice and compare with graphing results.</span></div>
+          <div class="modal-5e-item"><span class="modal-5e-label">Evaluate</span><span class="modal-5e-text">Exit ticket: solve one system; verify solution in both equations.</span></div>
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Example System</div>
+        <div class="modal-equation-box">y = x + 2<br>y = 2x − 1<br><br>x + 2 = 2x − 1 → x = 3, y = 5</div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Key Instructional Notes</div>
+        <div class="modal-notes">
+          <p class="modal-note">Students forget parentheses → model explicitly; show the error intentionally</p>
+          <p class="modal-note">Students skip back-substitution → reinforce as a required, non-optional step</p>
+          <p class="modal-note">Emphasize meaning, not just procedural steps</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 4 -->
+<div class="modal-overlay" id="modal4">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <div class="modal-head-title">Lesson 4: Solving by Elimination</div>
+        <div class="modal-head-sub">Solving Systems of Equations by Elimination</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('modal4')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-section">
+        <div class="modal-section-title">Learning Objectives</div>
+        <div class="modal-objectives">
+          <p class="modal-obj-item">Solve systems using elimination with 90% accuracy</p>
+          <p class="modal-obj-item">Choose when elimination is the most efficient method</p>
+          <p class="modal-obj-item">Multiply equations to align coefficients when required</p>
+          <p class="modal-obj-item">Verify solutions in both original equations</p>
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">5E Instructional Sequence</div>
+        <div class="modal-5e">
+          <div class="modal-5e-item"><span class="modal-5e-label">Engage</span><span class="modal-5e-text">"What if substitution gets messy?" Students reflect on difficulty; motivation for a new method.</span></div>
+          <div class="modal-5e-item"><span class="modal-5e-label">Explore</span><span class="modal-5e-text">Students add equations in x + y = 5 / x − y = 1 and discover elimination naturally.</span></div>
+          <div class="modal-5e-item"><span class="modal-5e-label">Explain</span><span class="modal-5e-text">Formalize: add/subtract to eliminate a variable → solve → substitute back. Emphasize alignment.</span></div>
+          <div class="modal-5e-item"><span class="modal-5e-label">Elaborate</span><span class="modal-5e-text">Harder systems requiring multiplication (2x + y = 7, 3x − y = 8). Students multiply to align coefficients.</span></div>
+          <div class="modal-5e-item"><span class="modal-5e-label">Evaluate</span><span class="modal-5e-text">Exit ticket: solve system independently; explain why elimination worked.</span></div>
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Example System</div>
+        <div class="modal-equation-box">x + y = 5<br>x − y = 1<br><br>Add: 2x = 6 → x = 3, y = 2</div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Key Instructional Notes</div>
+        <div class="modal-notes">
+          <p class="modal-note">Students forget to distribute negatives → slow down and show each sign change</p>
+          <p class="modal-note">Students misalign equations → use structured vertical format consistently</p>
+          <p class="modal-note">Emphasize structure before speed</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 5 -->
+<div class="modal-overlay" id="modal5">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <div class="modal-head-title">Lesson 5: Applications of Systems</div>
+        <div class="modal-head-sub">Applying Systems to Real-World Situations</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('modal5')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-section">
+        <div class="modal-section-title">Learning Objectives</div>
+        <div class="modal-objectives">
+          <p class="modal-obj-item">Model real-world problems with systems of equations</p>
+          <p class="modal-obj-item">Choose and apply an appropriate solution method</p>
+          <p class="modal-obj-item">Interpret solutions in context with written explanations</p>
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">5E Instructional Sequence</div>
+        <div class="modal-5e">
+          <div class="modal-5e-item"><span class="modal-5e-label">Engage</span><span class="modal-5e-text">Two gym memberships with different pricing structures. Students predict when costs are equal.</span></div>
+          <div class="modal-5e-item"><span class="modal-5e-label">Explore</span><span class="modal-5e-text">Students define variables and write the system from the scenario with teacher guidance.</span></div>
+          <div class="modal-5e-item"><span class="modal-5e-label">Explain</span><span class="modal-5e-text">Model structured process: translate words → define variables → write equations → choose method → solve.</span></div>
+          <div class="modal-5e-item"><span class="modal-5e-label">Elaborate</span><span class="modal-5e-text">Multiple scenario types: ticket sales, mixture problems, break-even. Groups solve and present reasoning.</span></div>
+          <div class="modal-5e-item"><span class="modal-5e-label">Evaluate</span><span class="modal-5e-text">Independent application problem with written interpretation of the answer in context.</span></div>
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Exit Ticket Problem</div>
+        <div class="modal-equation-box">Adult ticket: $12 · Student ticket: $8<br>Total tickets sold: 20<br>Total revenue: $200<br><br>Let a = adult tickets, s = student tickets<br>a + s = 20<br>12a + 8s = 200</div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Key Instructional Notes</div>
+        <div class="modal-notes">
+          <p class="modal-note">Students struggle translating words → require explicit variable definitions before writing equations</p>
+          <p class="modal-note">Students stop at the numerical answer → require interpretation in a full sentence</p>
+          <p class="modal-note">Emphasize defining variables clearly; "let x = tickets" is not sufficient</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function openModal(id) {
+    document.getElementById(id).classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  // Close on overlay click
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', function(e) {
+      if (e.target === this) closeModal(this.id);
+    });
+  });
+  // Close on Escape
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal-overlay.open').forEach(m => closeModal(m.id));
+    }
+  });
+  // Smooth scroll for nav links
+  document.querySelectorAll('nav a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+</script>
+</body>
+</html>
